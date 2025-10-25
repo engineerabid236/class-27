@@ -1,10 +1,23 @@
-import React, { useState } from 'react';
+import { Brush, BrushCleaning, Plus, Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 
 const TodoList = () => {
   const [task, setTask] = useState("");
+  const [todos, setTodos] = useState([]);
 
-  const [todos, setTodos] = useState([])
+  useEffect(()=>{
+ const saveTodos = localStorage.getItem("todos");
+ if(saveTodos){
+  setTodos(JSON.parse(saveTodos));
+ }
+   console.log(saveTodos);
+  },[])
+  
+  
+  useEffect(()=>{
+ localStorage.setItem("todos",JSON.stringify(todos));
+  },[todos]);
   const handelAdd = () => {
 
     if (task.trim() === "") {
@@ -42,6 +55,7 @@ const TodoList = () => {
       if (result.isConfirmed) {
         const newTodo = todos.filter((todo, index) => index !== item);
         setTodos(newTodo);
+        localStorage.setItem("todos",JSON.stringify(newTodo))
         Swal.fire({
           title: "Deleted!",
           text: "Your Task has been deleted.",
@@ -57,14 +71,16 @@ const TodoList = () => {
       <div className='flex justify-center
            items-center gap-3 my-4'>
         <input onChange={(e) => setTask(e.target.value)} value={task} type="text" placeholder="Type here" className="input" />
-        <button onClick={handelAdd} className="btn btn-active btn-primary">Add</button>
+        <button onClick={handelAdd} className="btn btn-active btn-primary"><Plus /> Add</button>
       </div>
 
       <div>
 
 
         <div className="overflow-x-auto w-[800px] mx-auto ">
-          <table className="table">
+          {
+            todos.length?
+              <table className="table">
             {/* head */}
             <thead>
               <tr>
@@ -81,13 +97,17 @@ const TodoList = () => {
                   <tr>
                     <th className='text-center'>{index + 1}</th>
                     <td className='text-center'>{todo}</td>
-                    <td className='text-center'><button className="btn btn-active btn-error" onClick={() => handelDelete(index)}>X</button></td>
+                    <td className='text-center'><button className="btn btn-active btn-error " onClick={() => handelDelete(index)}> <Trash2 className='text-white'/> </button></td>
                   </tr>
                 ))
               }
 
             </tbody>
-          </table>
+          </table>:<div className='flex justify-center items-center mt-20 py-10 border'>
+          <BrushCleaning className='h-[200px] w-[200px] opacity-10 text'/>
+          </div>
+          }
+        
         </div>
 
       </div>
